@@ -607,13 +607,55 @@
         </div>
     </div>
   
-    <!-- Script automático para forzar el primer fotograma en todos los vídeos de la página -->
+    <!-- Script automático para forzar el primer fotograma + seguimiento de reproducción (GA4) -->
     <script>
     document.addEventListener("DOMContentLoaded", () => {
         const videos = document.querySelectorAll("video");
         videos.forEach(video => {
+            // Identificador del vídeo: nombre de archivo (Video1.mp4, Video2.mp4, ...)
+            const sourceEl = video.querySelector('source');
+            const videoName = sourceEl ? sourceEl.getAttribute('src').replace('./', '') : 'unknown';
+
+            const milestonesReached = { 25: false, 50: false, 75: false, 90: false };
+            let hasStarted = false;
+
             video.addEventListener('loadedmetadata', () => {
                 video.currentTime = 0.1;
+            });
+
+            // Inicio de reproducción (una vez por vídeo, aunque se pause/reanude varias veces)
+            video.addEventListener('play', () => {
+                if (!hasStarted) {
+                    hasStarted = true;
+                    gtag('event', 'video_start', {
+                        video_title: videoName,
+                        video_provider: 'html5'
+                    });
+                }
+            });
+
+            // Hitos de progreso: 25% / 50% / 75% / 90%
+            video.addEventListener('timeupdate', () => {
+                if (!video.duration) return;
+                const percentPlayed = (video.currentTime / video.duration) * 100;
+                [25, 50, 75, 90].forEach((milestone) => {
+                    if (percentPlayed >= milestone && !milestonesReached[milestone]) {
+                        milestonesReached[milestone] = true;
+                        gtag('event', 'video_progress', {
+                            video_title: videoName,
+                            video_percent: milestone,
+                            video_provider: 'html5'
+                        });
+                    }
+                });
+            });
+
+            // Vídeo visto hasta el final
+            video.addEventListener('ended', () => {
+                gtag('event', 'video_complete', {
+                    video_title: videoName,
+                    video_provider: 'html5'
+                });
             });
         });
     });
@@ -731,6 +773,12 @@
         function setLanguage(lang) {
             // Guardar preferencia
             localStorage.setItem('preferred_lang', lang);
+
+            // Registrar en GA4 en qué idioma se está viendo la página
+            // (se dispara tanto al cargar la página como al pulsar ES/EN)
+            gtag('event', 'language_view', {
+                language: lang
+            });
 
             // Actualizar elementos con atributo data-lang
             document.querySelectorAll('[data-lang]').forEach(el => {
