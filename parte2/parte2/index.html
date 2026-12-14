@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- Google tag (gtag.js) — mismo ID que la parte 1 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-8C86RJF6L9"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-8C86RJF6L9');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IA operando EcoStruxure Machine Expert (II): lenguajes gráficos LD, FBD y SFC</title>
+    <meta name="description" content="Segunda parte: cómo una IA que trabaja con texto lee, modifica y crea programas Ladder, FBD y SFC en EcoStruxure Machine Expert, red a red, mediante un servidor MCP propio.">
+
+    <!-- ETIQUETAS OPEN GRAPH — imagen provisional: sustituir por banner2.jpeg (1200x627) cuando exista -->
+    <meta property="og:title" content="IA + EcoStruxure Machine Expert (II) | Lenguajes gráficos LD, FBD y SFC" />
+    <meta property="og:description" content="Segunda parte del experimento: una IA que lee, modifica y crea programas Ladder, FBD y SFC en Machine Expert, red a red y comprobando cada cambio." />
+    <meta property="og:image" content="https://pacdrive.github.io/mcp-server-linkedin/parte2/layout2_ES.png" />
+    <meta property="og:image:width" content="1536" />
+    <meta property="og:image:height" content="1024" />
+    <meta property="og:url" content="https://pacdrive.github.io/mcp-server-linkedin/parte2/" />
+    <meta property="og:type" content="article" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #2c3e50;
+            line-height: 1.6;
+            margin: 40px auto;
+            max-width: 850px;
+            padding: 20px;
+        }
+        .header {
+            border-bottom: 2px solid #009639;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        .lang-selector {
+            position: absolute;
+            top: 0;
+            right: 0;
+            display: flex;
+            background: #f0f7f4;
+            border: 1px solid #d0e8df;
+            border-radius: 4px;
+            overflow: hidden;
+            font-size: 8.5pt;
+            font-weight: bold;
+        }
+        .lang-btn {
+            background: transparent;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            color: #555;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+        .lang-btn.active { background: #009639; color: white; }
+        .lang-btn:hover:not(.active) { background: #e1f3eb; color: #009639; }
+
+        .subtitle-top {
+            font-size: 11pt;
+            font-weight: bold;
+            color: #009639;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0;
+            padding-right: 90px;
+        }
+        h1 { font-size: 20pt; color: #111; margin: 5px 0 10px 0; }
+        .meta-info {
+            font-size: 9.5pt;
+            color: #555;
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 4px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 16px;
+            justify-content: space-between;
+        }
+        .part-link {
+            font-size: 9.5pt;
+            margin: 12px 0 0 0;
+            color: #555;
+        }
+        .part-link a { color: #009639; font-weight: bold; text-decoration: none; }
+        .part-link a:hover { text-decoration: underline; }
+
+        .kpi-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 25px 0;
+        }
+        .kpi-card {
+            flex: 1;
+            background-color: #f0f7f4;
+            border-top: 4px solid #009639;
+            padding: 12px 8px;
+            text-align: center;
+            border-radius: 4px;
+        }
+        .kpi-number { font-size: 22pt; font-weight: bold; color: #009639; line-height: 1; }
+        .kpi-delta { font-size: 8.5pt; color: #555; margin-top: 4px; }
+        .kpi-label {
+            font-size: 8.5pt;
+            font-weight: bold;
+            color: #333;
+            margin-top: 6px;
+            text-transform: uppercase;
+        }
+        h2 {
+            font-size: 13pt;
+            color: #009639;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 4px;
+            margin-top: 30px;
+        }
+        .callout {
+            background-color: #fdfefe;
+            border-left: 4px solid #3498db;
+            padding: 12px 15px;
+            margin: 15px 0;
+            font-size: 10pt;
+        }
+        .callout-title { font-weight: bold; color: #2980b9; margin-bottom: 4px; }
+        .callout.principle { border-left-color: #009639; background: #f0f7f4; }
+        .callout.principle .callout-title { color: #009639; }
+        ol, ul { padding-left: 20px; font-size: 10.5pt; }
+        li { margin-bottom: 6px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 9.5pt;
+        }
+        th {
+            background-color: #009639;
+            color: white;
+            text-align: left;
+            padding: 8px 10px;
+            font-weight: 600;
+        }
+        td { padding: 8px 10px; border-bottom: 1px solid #e1e1e1; vertical-align: top; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        tr.group-row td { background: #e1f3eb; color: #00702b; font-weight: bold; font-size: 9pt; letter-spacing: 0.5px; padding: 6px 10px; }
+        .badge {
+            background-color: #009639;
+            color: white;
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-weight: bold;
+            display: inline-block;
+            text-align: center;
+            min-width: 20px;
+        }
+        code, .mono { font-family: Consolas, 'Courier New', monospace; font-size: 9pt; }
+        td code { background: #eef5f1; padding: 1px 4px; border-radius: 3px; }
+
+        /* TRES LENGUAJES: TARJETAS CON EJEMPLO DE REPRESENTACIÓN TEXTUAL */
+        .lang-grid {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .lang-card {
+            flex: 1;
+            border: 1px solid #d0e8df;
+            border-top: 4px solid #009639;
+            border-radius: 4px;
+            padding: 10px 12px;
+            background: #fbfdfc;
+            font-size: 9.5pt;
+            display: flex;
+            flex-direction: column;
+        }
+        .lang-card .lc-title { font-weight: bold; color: #009639; font-size: 10.5pt; }
+        .lang-card .lc-sub { color: #555; margin: 2px 0 8px 0; }
+        .lang-card pre {
+            margin: auto 0 0 0;
+            background: #2c3e50;
+            color: #e8f5ee;
+            border-radius: 4px;
+            padding: 8px 10px;
+            font-size: 8.5pt;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+
+        .case-box {
+            background-color: #fff9e6;
+            border: 1px solid #ffe58f;
+            border-radius: 4px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            font-size: 10pt;
+        }
+        .case-title { font-weight: bold; color: #d48806; margin-bottom: 4px; }
+        .solution-text { color: #389e0d; font-weight: bold; }
+        .quote-box {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 15px;
+            font-style: italic;
+            text-align: center;
+            margin: 25px 0;
+            font-size: 10.5pt;
+            color: #495057;
+        }
+
+        /* DIAGRAMA SVG */
+        .layout-image { width: 100%; height: auto; display: block; margin: 25px 0 4px 0; border: 1px solid #e1e1e1; border-radius: 4px; }
+        .diagram-note { font-size: 8.5pt; color: #666; text-align: center; margin: 4px 0 25px 0; }
+
+        /* VERIFICACIÓN: PASOS EN LÍNEA */
+        .steps {
+            display: flex;
+            gap: 8px;
+            margin: 18px 0;
+            counter-reset: paso;
+        }
+        .step {
+            flex: 1;
+            background: #f0f7f4;
+            border-radius: 4px;
+            padding: 10px 10px 10px 10px;
+            font-size: 9pt;
+            position: relative;
+        }
+        .step strong { display: block; color: #009639; font-size: 9.5pt; margin-bottom: 2px; }
+        .step.fail { background: #fff1f0; }
+        .step.fail strong { color: #cf1322; }
+
+        /* VÍDEOS */
+        .video-grid { display: flex; gap: 20px; margin: 30px 0 15px 0; }
+        .video-grid-single { display: flex; justify-content: center; margin: 0 0 30px 0; }
+        .video-grid-single .video-card { width: 100%; max-width: 48.5%; }
+        .video-card {
+            flex: 1;
+            min-width: 0;
+            background: #f8f9fa;
+            border: 1px solid #e1e1e1;
+            border-radius: 6px;
+            padding: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+        .video-card video { width: 100%; height: auto; border-radius: 4px; display: block; }
+        .video-placeholder {
+            aspect-ratio: 16 / 10;
+            border: 2px dashed #b7d8c8;
+            border-radius: 4px;
+            background: #f0f7f4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #009639;
+            font-weight: bold;
+            font-size: 10pt;
+            padding: 10px;
+        }
+        .video-caption { font-size: 9pt; color: #555; margin-top: 8px; text-align: center; line-height: 1.4; }
+
+        /* PENDIENTE DE RELLENAR — quitar la clase cuando esté el dato */
+        .todo { background: #fff3b0; outline: 1px dashed #d48806; padding: 0 3px; }
+
+        /* IDIOMA: por defecto se ve el español aunque no haya JavaScript */
+        html:not([lang="en"]) [data-lang="en"] { display: none; }
+        html[lang="en"] [data-lang="es"] { display: none; }
+
+        @media (max-width: 650px) {
+            body { margin: 10px auto; padding: 14px; }
+            h1 { font-size: 17pt; }
+            .kpi-container { flex-wrap: wrap; }
+            .kpi-card { flex: 1 1 40%; }
+            .lang-grid, .video-grid, .steps { flex-direction: column; }
+            .video-grid-single .video-card { max-width: 100%; }
+            .lang-selector { position: static; display: inline-flex; margin-bottom: 8px; }
+            .subtitle-top { padding-right: 0; }
+        }
+        @media print {
+            body { max-width: 100%; margin: 0; padding: 0; }
+            .kpi-card, th, .badge, .lang-card pre { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .lang-selector { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="lang-selector">
+            <button class="lang-btn active" id="btn-es" onclick="setLanguage('es')" aria-pressed="true">ES</button>
+            <button class="lang-btn" id="btn-en" onclick="setLanguage('en')" aria-pressed="false">EN</button>
+        </div>
+
+        <p class="subtitle-top" data-lang="es">PROYECTO DE EXPERIMENTACIÓN & APLICACIÓN TÉCNICA · PARTE 2</p>
+        <p class="subtitle-top" data-lang="en">EXPERIMENTATION & TECHNICAL APPLICATION PROJECT · PART 2</p>
+
+        <h1 data-lang="es">IA operando EcoStruxure Machine Expert (II): lenguajes gráficos</h1>
+        <h1 data-lang="en">AI Operating EcoStruxure Machine Expert (II): Graphical Languages</h1>
+
+        <p style="margin:0; font-size: 11pt; color: #555;" data-lang="es">Cómo una IA que trabaja con texto puede leer, modificar y crear programas Ladder, FBD y SFC, red a red</p>
+        <p style="margin:0; font-size: 11pt; color: #555;" data-lang="en">How an AI that works with text can read, modify and create Ladder, FBD and SFC programs, network by network</p>
+    </div>
+
+    <div class="meta-info">
+        <span><strong data-lang="es">Autor:</strong><strong data-lang="en">Author:</strong> Santiago Pavía</span>
+        <span><strong data-lang="es">Fecha:</strong><strong data-lang="en">Date:</strong> <span data-lang="es">Diciembre 2026</span><span data-lang="en">December 2026</span></span>
+        <span><strong data-lang="es">Entorno:</strong><strong data-lang="en">Environment:</strong> PacDrive3 / Machine Expert V2.6.0</span>
+    </div>
+
+    <p class="part-link" data-lang="es">← Esta es la continuación de <a href="https://pacdrive.github.io/mcp-server-linkedin/" onclick="try{gtag('event','cambio_de_parte',{desde:'parte2',hacia:'parte1'})}catch(e){}">la parte 1: el servidor MCP, la arquitectura y las primeras 90 herramientas</a>.</p>
+    <p class="part-link" data-lang="en">← This continues <a href="https://pacdrive.github.io/mcp-server-linkedin/" onclick="try{gtag('event','cambio_de_parte',{desde:'parte2',hacia:'parte1'})}catch(e){}">part 1: the MCP server, its architecture and the first 90 tools</a>.</p>
+
+    <div class="callout principle">
+        <div class="callout-title" data-lang="es">EN 30 SEGUNDOS</div>
+        <div class="callout-title" data-lang="en">IN 30 SECONDS</div>
+        <ul data-lang="es" style="margin: 4px 0 0 0;">
+            <li>La IA ya puede trabajar con programas <strong>Ladder, FBD y SFC</strong> en Machine Expert. Lo hace red a red y solo cambia lo que se le pide.</li>
+            <li>Cuando una IA modifica un proyecto real, no basta con que lo haga bien; tiene que poder confirmarlo. Por eso cada cambio pasa por una <strong>red de seguridad</strong> que lo comprueba y, si encuentra algo raro, devuelve el proyecto a como estaba. Es lo mismo que hacemos antes de cualquier descarga a máquina.</li>
+            <li>Al final cuento cinco cosas que haría desde el primer día si tuviera que conectar una IA a otro software de ingeniería.</li>
+        </ul>
+        <ul data-lang="en" style="margin: 4px 0 0 0;">
+            <li>The AI can now work with <strong>Ladder, FBD and SFC</strong> programs in Machine Expert. It works network by network and only changes what it is asked to.</li>
+            <li>When an AI modifies a real project, doing it right isn't enough; it has to be able to confirm it. So every change goes through a <strong>safety net</strong> that checks it and, if anything looks wrong, puts the project back the way it was. It's what we already do before any download to a machine.</li>
+            <li>At the end I list five things I would do from day one if I had to connect an AI to other engineering software.</li>
+        </ul>
+    </div>
+
+    <!-- BLOQUE RESUMEN DE MÉTRICAS -->
+    <div class="kpi-container">
+        <div class="kpi-card">
+            <div class="kpi-number">147</div>
+            <div class="kpi-delta" data-lang="es">antes 90</div>
+            <div class="kpi-delta" data-lang="en">was 90</div>
+            <div class="kpi-label" data-lang="es">Herramientas MCP</div>
+            <div class="kpi-label" data-lang="en">MCP Tools</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-number">3</div>
+            <div class="kpi-delta">LD · FBD · SFC</div>
+            <div class="kpi-label" data-lang="es">Lenguajes gráficos</div>
+            <div class="kpi-label" data-lang="en">Graphical Languages</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-number">22</div>
+            <div class="kpi-delta" data-lang="es">+22 de apoyo</div>
+            <div class="kpi-delta" data-lang="en">+22 supporting</div>
+            <div class="kpi-label" data-lang="es">Herramientas gráficas</div>
+            <div class="kpi-label" data-lang="en">Graphical Tools</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-number"><span data-lang="es">7.854</span><span data-lang="en">7,854</span></div>
+            <div class="kpi-delta" data-lang="es">antes 662</div>
+            <div class="kpi-delta" data-lang="en">was 662</div>
+            <div class="kpi-label" data-lang="es">Tests automatizados</div>
+            <div class="kpi-label" data-lang="en">Automated Tests</div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 01 -->
+    <h2 data-lang="es">01. Por qué los lenguajes gráficos</h2>
+    <h2 data-lang="en">01. Why Graphical Languages</h2>
+
+    <p data-lang="es">La primera parte terminaba con una hoja de ruta. El primer punto era que la IA pudiera trabajar con algo más que Texto Estructurado (ST). El motivo principal era el <strong>Template de PacDrive3</strong>, que además de ST usa <strong>FBD</strong> y <strong>SFC</strong>. Sin esos dos lenguajes, el servidor MCP no podía trabajar con el Template completo.</p>
+    <p data-lang="en">Part one ended with a roadmap. The first item was letting the AI work with more than Structured Text (ST). The main reason was the <strong>PacDrive3 Template</strong>, which uses <strong>FBD</strong> and <strong>SFC</strong> as well as ST. Without those two languages, the MCP server couldn't work with the whole Template.</p>
+
+    <p data-lang="es">El <strong>Ladder (LD)</strong> no hacía falta para el Template, pero lo incluí porque es el lenguaje más extendido en la industria y el que usan la mayoría de los clientes. Machine Expert ofrece dos editores Ladder: el <strong>LD clásico</strong>, que comparte motor con FBD, y el <strong>LD2</strong>, más reciente, con motor propio y un XML que describe las redes de forma más directa. Con LD2 la automatización habría sido más sencilla, pero pocos clientes lo usan. Si la herramienta trabajara en LD2, al modificar un programa de cliente lo convertiría: la lógica sería la misma, pero cambiarían su estructura y su diseño, y el proyecto quedaría con unas partes en LD y otras en LD2. Por eso elegí el LD clásico. Costó más, pero respeta el proyecto tal como lo diseñó el cliente.</p>
+    <p data-lang="en"><strong>Ladder (LD)</strong> wasn't needed for the Template, but I included it because it is the most widespread language in industry and the one most customers use. Machine Expert offers two Ladder editors: <strong>classic LD</strong>, which shares its engine with FBD, and the newer <strong>LD2</strong>, with its own engine and an XML that describes networks more directly. LD2 would have been easier to automate, but few customers use it. If the tool worked in LD2, modifying a customer program would convert it: the logic would stay the same, but its structure and design would change, and the project would end up partly in LD and partly in LD2. So I chose classic LD. It took more work, but it respects the project as the customer designed it.</p>
+
+    <p data-lang="es">En esta segunda parte cuento cómo lo planteé, qué aprendí por el camino y algunas ideas por si le sirven a alguien para su propio proyecto.</p>
+    <p data-lang="en">In this second part I explain how I approached it, what I learned along the way, and a few ideas in case they help someone with their own project.</p>
+
+    <!-- SECCIÓN 02 -->
+    <h2 data-lang="es">02. Un programa gráfico es un dibujo</h2>
+    <h2 data-lang="en">02. A Graphical Program Is a Drawing</h2>
+
+    <p data-lang="es">Claude trabaja con texto, y un programa Ladder es un dibujo: contactos, bobinas, ramas en paralelo, bloques y cables. Desde scripting, la forma de trabajar con él es el formato estándar <strong>PLCopenXML</strong>, el mismo que usa la opción "Exportar PLCopenXML" de la interfaz. Se exporta el POU, se modifica y se vuelve a importar.</p>
+    <p data-lang="en">Claude works with text, and a Ladder program is a drawing: contacts, coils, parallel branches, blocks and wires. From scripting, the way to work with it is the standard <strong>PLCopenXML</strong> format, the same one used by the "Export PLCopenXML" option in the GUI. The POU is exported, modified and imported back.</p>
+
+    <p data-lang="es">Ese XML describe el dibujo con todo detalle: cada contacto lleva su identificador interno, sus coordenadas y sus conexiones por número. Una red sencilla ocupa decenas de líneas. Editarlo directamente, a mano o con una IA, sería lento y muy fácil de estropear.</p>
+    <p data-lang="en">That XML describes the drawing in full detail: every contact has its internal identifier, its coordinates and its connections by number. A simple network takes dozens of lines. Editing it directly, by hand or with an AI, would be slow and very easy to break.</p>
+
+    <p data-lang="es">Antes de escribir la primera herramienta tomé una decisión que condicionó todo lo demás. No quería solo que la IA pudiera crear programas gráficos nuevos. Quería, sobre todo, que ayudara a <strong>mantener los que ya existen</strong>: el programa que lleva años funcionando en una máquina y en el que hay que cambiar una condición, añadir un temporizador o corregir una red.</p>
+    <p data-lang="en">Before writing the first tool I made a decision that shaped everything else. I didn't just want the AI to be able to create new graphical programs. Above all, I wanted it to help <strong>maintain the ones that already exist</strong>: the program that has been running on a machine for years and needs a condition changed, a timer added or a network fixed.</p>
+
+    <div class="callout principle">
+        <div class="callout-title" data-lang="es">PRINCIPIO DE DISEÑO: TRABAJAR RED A RED</div>
+        <div class="callout-title" data-lang="en">DESIGN PRINCIPLE: WORK NETWORK BY NETWORK</div>
+        <span data-lang="es">La unidad de trabajo es la red, no el POU. Para cambiar la red 12 de un programa de 40, la IA solo lee y modifica esa red. No tiene que leer ni recomponer el XML de todo el POU. Del resto se encarga el servidor, que además comprueba que las demás redes, también las comentadas, quedan como estaban.</span>
+        <span data-lang="en">The unit of work is the network, not the POU. To change network 12 of a 40-network program, the AI only reads and modifies that network. It doesn't have to read or rebuild the XML of the whole POU. The server takes care of the rest, and also checks that the other networks, commented-out ones included, stay as they were.</span>
+    </div>
+
+    <!-- SECCIÓN 03 -->
+    <h2 data-lang="es">03. Claude no edita el XML: trabaja con su equivalente lógico</h2>
+    <h2 data-lang="en">03. Claude Doesn't Edit the XML: It Works with Its Logical Equivalent</h2>
+
+    <p data-lang="es">Es fácil imaginar que Claude abre el XML exportado y lo cambia como quien edita un archivo en el Bloc de notas. No funciona así. Entre el XML y Claude hay unos <strong>motores de traducción que he desarrollado a medida</strong>, uno por lenguaje. Convierten el contenido del XML en su <strong>equivalente lógico</strong>, algo que Claude puede leer y sobre lo que puede razonar.</p>
+    <p data-lang="en">It's easy to imagine Claude opening the exported XML and changing it the way you would edit a file in Notepad. That's not how it works. Between the XML and Claude there are <strong>translation engines I built for the job</strong>, one per language. They turn the XML content into its <strong>logical equivalent</strong>, something Claude can read and reason about.</p>
+
+    <p data-lang="es">La traducción funciona en los dos sentidos. Cuando Claude decide un cambio, lo expresa en ese mismo lenguaje lógico, y el motor lo convierte otra vez en el XML que entiende Machine Expert, con sus identificadores, posiciones y conexiones.</p>
+    <p data-lang="en">The translation works both ways. When Claude decides on a change, it expresses it in that same logical language, and the engine turns it back into the XML Machine Expert understands, with its identifiers, positions and connections.</p>
+
+    <div class="lang-grid">
+        <div class="lang-card">
+            <div class="lc-title">LD · Ladder</div>
+            <div class="lc-sub" data-lang="es">Contactos y bobinas → <strong>ecuaciones booleanas</strong>. Contactos en serie son un AND, ramas en paralelo un OR y un contacto negado un NOT.</div>
+            <div class="lc-sub" data-lang="en">Contacts and coils → <strong>Boolean equations</strong>. Contacts in series are an AND, parallel branches an OR and a negated contact a NOT.</div>
+<pre>Q := (A OR NOT B) AND RISE(C)
+SET M := xStart
+CALL T1: TON(IN := M, PT := T#2s)</pre>
+        </div>
+        <div class="lang-card">
+            <div class="lc-title">FBD · Function Block Diagram</div>
+            <div class="lc-sub" data-lang="es">Bloques y cables → <strong>árbol de bloques</strong>. Para modificarlo, Claude no redibuja la red: indica qué cambiar en cada bloque.</div>
+            <div class="lc-sub" data-lang="en">Blocks and wires → <strong>block tree</strong>. To modify it, Claude doesn't redraw the network: it says what to change in each block.</div>
+<pre>AND(xA, xB) → fbTon.IN
+fbTon: TON(PT := T#2s) → xQ
+set_block_type  TON → TOF</pre>
+        </div>
+        <div class="lang-card">
+            <div class="lc-title">SFC · Sequential Function Chart</div>
+            <div class="lc-sub" data-lang="es">Pasos y transiciones → <strong>estructura del graphet</strong>, con sus divergencias y las acciones de cada paso.</div>
+            <div class="lc-sub" data-lang="en">Steps and transitions → <strong>chart structure</strong>, with its branches and the actions of each step.</div>
+<pre>Init → [xStart] → Homing
+  ║ Eje_X ║ Eje_Y
+→ [xHomed] → Run</pre>
+        </div>
+    </div>
+    <p class="diagram-note" data-lang="es">Ejemplos simplificados.</p>
+    <p class="diagram-note" data-lang="en">Simplified examples.</p>
+
+    <p data-lang="es">La infografía resume el proceso en tres bloques: cómo una petición acaba cambiando una sola red, cómo se traduce cada lenguaje y la red de seguridad que protege cada cambio.</p>
+    <p data-lang="en">The infographic sums up the process in three blocks: how a request ends up changing a single network, how each language is translated, and the safety net that protects every change.</p>
+
+    <a href="layout2_ES.png" id="layout-link" target="_blank" rel="noopener">
+        <img src="layout2_ES.png" id="layout-img" alt="Infografía: mantener un programa gráfico red a red y red de seguridad en tres capas" class="layout-image">
+    </a>
+    <p class="diagram-note" data-lang="es">Pulsa la imagen para verla a tamaño completo.</p>
+    <p class="diagram-note" data-lang="en">Click the image to view it full size.</p>
+
+    <!-- SECCIÓN 04 -->
+    <h2 data-lang="es">04. De 90 a 147 herramientas</h2>
+    <h2 data-lang="en">04. From 90 to 147 Tools</h2>
+
+    <p data-lang="es">Hay 57 herramientas nuevas. 22 trabajan directamente con el código gráfico. Otras 22 sirven para que ese trabajo sea seguro: guardar el estado antes de escribir, comprobar el resultado y poder volver atrás.</p>
+    <p data-lang="en">There are 57 new tools. 22 work directly on graphical code. Another 22 make that work safe: saving the state before writing, checking the result and being able to roll back.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 28%;"><span data-lang="es">Grupo</span><span data-lang="en">Group</span></th>
+                <th style="width: 12%; text-align: center;"><span data-lang="es">Herramientas</span><span data-lang="en">Tools</span></th>
+                <th style="width: 60%;"><span data-lang="es">Qué permite hacer</span><span data-lang="en">What it enables</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="group-row"><td colspan="3"><span data-lang="es">DIRECTAS · trabajan sobre el código gráfico</span><span data-lang="en">DIRECT · work on graphical code</span></td></tr>
+            <tr>
+                <td><strong>Ladder (LD)</strong></td>
+                <td style="text-align: center;"><span class="badge">8</span></td>
+                <td>
+                    <span data-lang="es">Leer cualquier POU como ecuaciones; editar, insertar o sustituir redes concretas sin tocar las demás; buscar y renombrar variables dentro de contactos y bobinas; crear un POU Ladder nuevo con sus variables ya declaradas; comprobar si un POU usa elementos que no se pueden regenerar con garantías.</span>
+                    <span data-lang="en">Read any POU as equations; edit, insert or replace specific networks without touching the rest; find and rename variables inside contacts and coils; create a new Ladder POU with its variables already declared; check whether a POU uses elements that cannot be safely regenerated.</span>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>FBD</strong></td>
+                <td style="text-align: center;"><span class="badge">7</span></td>
+                <td>
+                    <span data-lang="es">Leer las redes; añadir, borrar o cambiar el tipo de un bloque conservando sus conexiones; editar patas, flancos y negaciones; mover y comentar redes; consultar la interfaz de cualquier bloque, del proyecto o de una librería.</span>
+                    <span data-lang="en">Read networks; add, delete or change a block's type while keeping its connections; edit pins, edges and negations; move and comment networks; look up the interface of any block, from the project or a library.</span>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>SFC</strong></td>
+                <td style="text-align: center;"><span class="badge">3</span></td>
+                <td>
+                    <span data-lang="es">Leer el graphet; editarlo con vista previa (pasos, transiciones, divergencias, paso inicial y acciones vinculadas o con calificador IEC: N, S, R, L, D, P…), cuyas acciones pueden estar en ST, LD o FBD; crear uno nuevo a partir de su estructura.</span>
+                    <span data-lang="en">Read the chart; edit it with preview (steps, transitions, branches, initial step and linked or IEC-qualified actions: N, S, R, L, D, P…), whose actions can be in ST, LD or FBD; create a new one from its structure.</span>
+                </td>
+            </tr>
+            <tr>
+                <td><strong data-lang="es">Comunes (XML y redes)</strong><strong data-lang="en">Common (XML &amp; networks)</strong></td>
+                <td style="text-align: center;"><span class="badge">4</span></td>
+                <td>
+                    <span data-lang="es">Exportar e importar PLCopenXML como base de todo lo anterior, consultar el estado de las redes y proteger las redes comentadas durante cada escritura.</span>
+                    <span data-lang="en">Export and import PLCopenXML as the foundation for all of the above, check network states and protect commented-out networks during every write.</span>
+                </td>
+            </tr>
+
+            <tr class="group-row"><td colspan="3"><span data-lang="es">DE APOYO · la red de seguridad y el contexto</span><span data-lang="en">SUPPORT · the safety net and context</span></td></tr>
+            <tr>
+                <td><strong data-lang="es">Snapshots e historial</strong><strong data-lang="en">Snapshots &amp; history</strong></td>
+                <td style="text-align: center;"><span class="badge">9</span></td>
+                <td>
+                    <span data-lang="es">Guardar el estado antes de una escritura delicada, comparar dos estados, ver la línea temporal de un elemento, volver a un punto anterior o recuperar un elemento borrado. Es la última capa de la red de seguridad.</span>
+                    <span data-lang="en">Save the state before a sensitive write, compare two states, view an element's timeline, roll back to an earlier point or recover a deleted element. This is the last layer of the safety net.</span>
+                </td>
+            </tr>
+            <tr>
+                <td><strong data-lang="es">Verificación y refactorización</strong><strong data-lang="en">Verification &amp; refactoring</strong></td>
+                <td style="text-align: center;"><span class="badge">6</span></td>
+                <td>
+                    <span data-lang="es">Comprobar un POU con el compilador de Machine Expert tras escribir; buscar todas las referencias a una variable y renombrarla en todo el proyecto; buscar y reemplazar con vista previa, también dentro de LD y FBD; clonar un POU.</span>
+                    <span data-lang="en">Check a POU with Machine Expert's compiler after writing; find every reference to a variable and rename it across the project; search and replace with preview, including inside LD and FBD; clone a POU.</span>
+                </td>
+            </tr>
+            <tr>
+                <td><strong data-lang="es">Contexto, ayuda y diagnóstico</strong><strong data-lang="en">Context, help &amp; diagnostics</strong></td>
+                <td style="text-align: center;"><span class="badge">7</span></td>
+                <td>
+                    <span data-lang="es">Ayuda bajo demanda con las reglas de cada lenguaje, para que la IA no tenga que adivinarlas; interfaces disponibles; propiedades de compilación, que las escrituras gráficas gestionan solas; contexto de trabajo y estado del bridge.</span>
+                    <span data-lang="en">On-demand help with each language's rules, so the AI doesn't have to guess them; available interfaces; build properties, which graphical writes handle on their own; working context and bridge status.</span>
+                </td>
+            </tr>
+
+            <tr class="group-row"><td colspan="3"><span data-lang="es">PARA OTRA ENTREGA</span><span data-lang="en">FOR ANOTHER INSTALLMENT</span></td></tr>
+            <tr>
+                <td><strong data-lang="es">Template PacDrive3 y otras ampliaciones</strong><strong data-lang="en">PacDrive3 Template &amp; other extensions</strong></td>
+                <td style="text-align: center;"><span class="badge">13</span></td>
+                <td>
+                    <span data-lang="es">Planificar y aplicar cambios sobre módulos y ejes completos del template, y nuevas consultas sobre servodrives Lexium y sus módulos.</span>
+                    <span data-lang="en">Plan and apply changes to complete template modules and axes, plus new queries on Lexium servo drives and their modules.</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- INTRODUCCIÓN A LAS DEMOS -->
+    <div style="margin-top: 25px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+        <span class="badge" style="font-size: 8pt; padding: 3px 8px; border-radius: 4px;">DEMOS</span>
+        <span style="font-weight: bold; font-size: 10.5pt; color: #2c3e50; text-transform: uppercase; letter-spacing: 0.5px;" data-lang="es">Un vídeo por lenguaje</span>
+        <span style="font-weight: bold; font-size: 10.5pt; color: #2c3e50; text-transform: uppercase; letter-spacing: 0.5px;" data-lang="en">One video per language</span>
+    </div>
+    <p style="font-size: 9.5pt; color: #555; margin-bottom: 15px;" data-lang="es">Cada vídeo muestra, en tiempo real, una petición hecha desde Claude Desktop y cómo queda el resultado en EcoStruxure Machine Expert.</p>
+    <p style="font-size: 9.5pt; color: #555; margin-bottom: 15px;" data-lang="en">Each video shows, in real time, a request made from Claude Desktop and how the result looks in EcoStruxure Machine Expert.</p>
+
+    <!--
+        Cuando tengas los vídeos, sustituye cada <div class="video-placeholder"> por:
+        <video controls preload="none" poster="./Video4_poster.jpg">
+            <source src="./Video4.mp4" type="video/mp4">
+        </video>
+        Y prepara los MP4 para streaming:  ffmpeg -i in.mp4 -c copy -movflags +faststart Video4.mp4
+        Póster:  ffmpeg -ss 3 -i Video4.mp4 -frames:v 1 -q:v 3 Video4_poster.jpg
+    -->
+    <div class="video-grid">
+        <div class="video-card">
+            <video controls preload="metadata" playsinline>
+                <source src="./demo4.mp4#t=0.1" type="video/mp4">
+            </video>
+            <div class="video-caption" data-lang="es"><strong>Demo 4 · Ladder:</strong> A partir de un síntoma descrito por mantenimiento, Claude localiza la causa en un programa Ladder de 17 redes, corrige solo la red afectada y lo explica con un cronograma.</div>
+            <div class="video-caption" data-lang="en"><strong>Demo 4 · Ladder:</strong> Starting from a symptom described by maintenance, Claude finds the cause in a 17-network Ladder program, fixes only the affected network and explains it with a timing diagram.</div>
+        </div>
+        <div class="video-card">
+            <div class="video-placeholder" data-lang="es">Vídeo 5 · FBD<br>(pendiente)</div>
+            <div class="video-placeholder" data-lang="en">Video 5 · FBD<br>(pending)</div>
+            <div class="video-caption" data-lang="es"><strong>Demo 5 · FBD:</strong> Cambios en un FBD que ya existe: insertar un bloque entre otros dos y cambiar un TON por un TOF sin perder ninguna conexión.</div>
+            <div class="video-caption" data-lang="en"><strong>Demo 5 · FBD:</strong> Changes to an existing FBD: insert a block between two others and change a TON into a TOF without losing any connection.</div>
+        </div>
+    </div>
+    <div class="video-grid-single">
+        <div class="video-card">
+            <div class="video-placeholder" data-lang="es">Vídeo 6 · SFC<br>(pendiente)</div>
+            <div class="video-placeholder" data-lang="en">Video 6 · SFC<br>(pending)</div>
+            <div class="video-caption" data-lang="es"><strong>Demo 6 · SFC:</strong> Ampliar una secuencia de máquina que ya funciona con una rama de fallo y un paso nuevo con su acción en LD, sin tocar el resto del graphet, y compilar sin errores.</div>
+            <div class="video-caption" data-lang="en"><strong>Demo 6 · SFC:</strong> Extend a working machine sequence with a fault branch and a new step with its action in LD, without touching the rest of the chart, and compile without errors.</div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 05 -->
+    <h2 data-lang="es">05. Confiar, pero verificar</h2>
+    <h2 data-lang="en">05. Trust, but Verify</h2>
+
+    <p data-lang="es">Nunca descargamos un programa a una máquina sin una copia de seguridad. No es porque esperemos que algo salga mal, sino porque es lo que hay que hacer. Con una IA que modifica un proyecto real pasa lo mismo: cualquier cambio automático tiene que poder comprobarse y, si hace falta, deshacerse.</p>
+    <p data-lang="en">We never download a program to a machine without a backup. Not because we expect something to go wrong, but because it's the right way to work. The same applies to an AI that modifies a real project: any automatic change has to be checkable and, if needed, reversible.</p>
+
+    <p data-lang="es">Por eso buena parte del trabajo no fue añadir funciones, sino construir una <strong>red de seguridad</strong> alrededor de cada cambio. La herramienta no da nada por bueno hasta confirmar lo que ha quedado guardado en el proyecto. Si encuentra cualquier diferencia, devuelve el proyecto a como estaba.</p>
+    <p data-lang="en">That's why much of the work wasn't adding features but building a <strong>safety net</strong> around every change. The tool doesn't accept anything until it has confirmed what was actually stored in the project. If it finds any difference, it puts the project back the way it was.</p>
+
+    <p data-lang="es">Los tests automatizados han pasado de 662 a <strong>7.854</strong>, y la batería completa tarda unos tres minutos y medio sin abrir Machine Expert. Los tests comprueban el código del servidor; la red de seguridad protege cada operación real. Este es el recorrido de un cambio, igual en los tres lenguajes:</p>
+    <p data-lang="en">The automated tests have grown from 662 to <strong>7,854</strong>, and the full suite runs in about three and a half minutes without opening Machine Expert. The tests check the server's code; the safety net protects every real operation. This is the path a change follows, the same in all three languages:</p>
+
+    <a href="proceso_ES.png" id="proceso-link" target="_blank" rel="noopener">
+        <img src="proceso_ES.png" id="proceso-img" alt="Proceso paso a paso para modificar una red gráfica con la red de seguridad" class="layout-image">
+    </a>
+    <p class="diagram-note" data-lang="es">Pulsa la imagen para verla a tamaño completo.</p>
+    <p class="diagram-note" data-lang="en">Click the image to view it full size.</p>
+
+    <p data-lang="es">Otra cosa que aprendí a no dar por supuesta: que un cambio esté escrito y comprobado no quiere decir que compile. Las herramientas informan de las dos cosas por separado y, cuando no saben si compila, lo dicen.</p>
+    <p data-lang="en">Another thing I learned not to take for granted: a change being written and checked doesn't mean it compiles. The tools report the two separately and, when they don't know whether it compiles, they say so.</p>
+
+    <!-- SECCIÓN 06 -->
+    <h2 data-lang="es">06. Lo que aprendí construyéndolo</h2>
+    <h2 data-lang="en">06. What I Learned Building It</h2>
+
+    <p data-lang="es">Como en la primera parte, hubo situaciones que me obligaron a cambiar cómo trabajaban las herramientas. Las cuento por si le sirven a alguien que esté haciendo algo parecido.</p>
+    <p data-lang="en">As in part one, some situations made me change how the tools worked. I describe them in case they help someone working on something similar.</p>
+
+    <div class="case-box">
+        <div class="case-title" data-lang="es">Caso 3: Varias sentencias en una misma red Ladder</div>
+        <div class="case-title" data-lang="en">Case 3: Several Statements in One Ladder Network</div>
+        <p style="margin: 4px 0;" data-lang="es">Una red Ladder con varias sentencias independientes no siempre se puede representar como una sola red, sobre todo si alguna lleva un OR o un bloque con varias entradas desde la barra (un CTU, un SR…). Si no se tiene en cuenta, la red guardada puede no corresponder con la pedida.</p>
+        <p style="margin: 4px 0;" data-lang="en">A Ladder network with several independent statements can't always be represented as a single network, especially if one of them has an OR or a block with several inputs from the rail (a CTU, an SR…). If this isn't taken into account, the stored network may not match the requested one.</p>
+        <p style="margin: 4px 0;" class="solution-text" data-lang="es">✓ La herramienta lo detecta antes de escribir y propone poner cada función en su propia red. Después relee lo guardado y lo compara con lo pedido.</p>
+        <p style="margin: 4px 0;" class="solution-text" data-lang="en">✓ The tool detects it before writing and suggests putting each function in its own network. Then it reads back what was stored and compares it with the request.</p>
+    </div>
+
+    <div class="case-box">
+        <div class="case-title" data-lang="es">Caso 4: Las redes comentadas</div>
+        <div class="case-title" data-lang="en">Case 4: Commented-Out Networks</div>
+        <p style="margin: 4px 0;" data-lang="es">Las redes comentadas no forman parte del código activo que se exporta. Como cada escritura gráfica sustituye el POU completo, si no se tienen en cuenta se perderían sin que nadie lo notara. Y suelen ser justo las que el programador guarda "por si acaso".</p>
+        <p style="margin: 4px 0;" data-lang="en">Commented-out networks aren't part of the active code that gets exported. Since every graphical write replaces the whole POU, they would be lost without anyone noticing unless they are handled. And they are usually the ones the programmer keeps "just in case".</p>
+        <p style="margin: 4px 0;" class="solution-text" data-lang="es">✓ Justo antes de exportar, la herramienta las marca y las activa. Al terminar las vuelve a comentar, también si la operación falla.</p>
+        <p style="margin: 4px 0;" class="solution-text" data-lang="en">✓ Just before exporting, the tool tags and enables them. When it finishes it comments them out again, even if the operation fails.</p>
+    </div>
+
+    <div class="case-box">
+        <div class="case-title" data-lang="es">Caso 5: Bucles e identificadores en FBD</div>
+        <div class="case-title" data-lang="en">Case 5: Loops and Identifiers in FBD</div>
+        <p style="margin: 4px 0;" data-lang="es">Una red FBD no puede tener bucles ni una salida conectada dos veces al mismo bloque. Si una escritura lo intentara, la operación se quedaría a medias, esperando a que interviniera el usuario. Además, al editar una red los identificadores internos de los bloques pueden cambiar, y dar por hecho que siguen igual llevaría a editar el bloque equivocado.</p>
+        <p style="margin: 4px 0;" data-lang="en">An FBD network can't have loops or an output wired twice to the same block. If a write tried to do that, the operation would be left half done, waiting for the user to step in. Also, editing a network can change the blocks' internal identifiers, and assuming they stay the same would lead to editing the wrong block.</p>
+        <p style="margin: 4px 0;" class="solution-text" data-lang="es">✓ Cada red se valida antes de escribir, y la respuesta incluye qué identificador tiene ahora cada bloque, para seguir editando sin errores.</p>
+        <p style="margin: 4px 0;" class="solution-text" data-lang="en">✓ Every network is validated before writing, and the response includes each block's current identifier, so editing can carry on without mistakes.</p>
+    </div>
+
+    <!-- SECCIÓN 07 -->
+    <h2 data-lang="es">07. ¿Para qué nos puede servir?</h2>
+    <h2 data-lang="en">07. What Could We Use It For?</h2>
+
+    <p data-lang="es">Todavía es un experimento, pero por lo que he visto en las pruebas, le veo estos usos:</p>
+    <p data-lang="en">It's still an experiment, but from what I've seen in testing, these are the uses I see for it:</p>
+
+    <ul data-lang="es">
+        <li><strong>Mantenimiento y puesta en marcha:</strong> pedir que te explique un Ladder heredado red a red, como en la demo 4, en vez de seguir los contactos a mano.</li>
+        <li><strong>Ingeniería de aplicaciones:</strong> describir un cambio con tus palabras y revisarlo en la vista previa antes de aplicarlo, como en las demos 5 y 6.</li>
+        <li><strong>Formación:</strong> quien empieza puede preguntar por cualquier red dentro de un proyecto real y a su ritmo.</li>
+        <li><strong>Cliente final:</strong> los programas siguen en los lenguajes que ya conoce su equipo de mantenimiento.</li>
+    </ul>
+    <ul data-lang="en">
+        <li><strong>Maintenance & commissioning:</strong> ask for an explanation of an inherited Ladder program, network by network, as in demo 4, instead of tracing contacts by hand.</li>
+        <li><strong>Application engineering:</strong> describe a change in your own words and review it in the preview before applying it, as in demos 5 and 6.</li>
+        <li><strong>Training:</strong> newcomers can ask about any network inside a real project, at their own pace.</li>
+        <li><strong>End client:</strong> programs stay in the languages their maintenance team already knows.</li>
+    </ul>
+
+    <!-- SECCIÓN 08 -->
+    <h2 data-lang="es">08. Cinco cosas que haría desde el primer día</h2>
+    <h2 data-lang="en">08. Five Things I Would Do from Day One</h2>
+
+    <p data-lang="es">Si estás pensando en conectar una IA a un software de ingeniería, esto es lo que me ha enseñado este proyecto:</p>
+    <p data-lang="en">If you're thinking about connecting an AI to engineering software, this is what this project has taught me:</p>
+
+    <ol data-lang="es">
+        <li><strong>Empezar por leer.</strong> Que la IA sepa explicar un programa antes de dejarle modificarlo. Ya es útil y no tiene ningún riesgo.</li>
+        <li><strong>Vista previa por defecto.</strong> Ninguna herramienta debería escribir sin enseñar antes qué va a cambiar.</li>
+        <li><strong>Comprobar lo que ha quedado, no lo que se envió.</strong> Releer y comparar es lo que hace que te puedas fiar de una herramienta.</li>
+        <li><strong>Guardar el estado antes de tocar nada.</strong> Saber que puedes volver atrás te deja probar con tranquilidad.</li>
+        <li><strong>Escribir las reglas dentro de la herramienta.</strong> Si la IA puede consultar qué se puede hacer y qué no en cada lenguaje, no tiene que adivinarlo.</li>
+    </ol>
+    <ol data-lang="en">
+        <li><strong>Start by reading.</strong> Make sure the AI can explain a program before letting it change one. That alone is useful, and it carries no risk.</li>
+        <li><strong>Preview by default.</strong> No tool should write anything without first showing what will change.</li>
+        <li><strong>Check what ended up there, not what was sent.</strong> Reading back and comparing is what lets you trust a tool.</li>
+        <li><strong>Save the state before touching anything.</strong> Knowing you can roll back lets you experiment calmly.</li>
+        <li><strong>Write the rules into the tool.</strong> If the AI can look up what can and can't be done in each language, it doesn't have to guess.</li>
+    </ol>
+
+    <div class="callout principle">
+        <div class="callout-title" data-lang="es">¿HABLAMOS?</div>
+        <div class="callout-title" data-lang="en">LET'S TALK</div>
+        <span data-lang="es">Si trabajas con PacDrive3 o Machine Expert y te apetece verlo funcionar, probarlo con un caso tuyo o comentar ideas, escríbeme. También me interesa saber cómo lo vives tú: ¿qué lenguaje os da más trabajo en mantenimiento? ¿Qué tarea te gustaría delegar primero?</span>
+        <span data-lang="en">If you work with PacDrive3 or Machine Expert and would like to see it working, try it on one of your own cases or exchange ideas, get in touch. I'd also like to hear about your experience: which language gives your maintenance team the most work? Which task would you delegate first?</span>
+    </div>
+
+    <!-- SECCIÓN 09 -->
+    <h2 data-lang="es">09. Límites actuales y próximos pasos</h2>
+    <h2 data-lang="en">09. Current Limits and Next Steps</h2>
+
+    <p data-lang="es">Las comprobaciones verifican la <strong>lógica</strong> de lo escrito, no cómo se comporta en el tiempo. Un programa comprobado hay que compilarlo y probarlo igual que uno escrito a mano. En SFC, de momento, no se tratan las macros ni los tiempos mínimo y máximo de paso. El servidor sigue trabajando offline, en local y con un catálogo cerrado de herramientas.</p>
+    <p data-lang="en">The checks verify the <strong>logic</strong> of what is written, not how it behaves over time. A checked program still has to be compiled and tested like a hand-written one. In SFC, macros and minimum and maximum step times aren't handled yet. The server still works offline, locally, with a closed tool catalog.</p>
+
+    <ul data-lang="es">
+        <li><strong>Template PacDrive3 a nivel de módulo:</strong> planificar y aplicar cambios sobre módulos y ejes completos de máquina.</li>
+        <li><strong>Historial y snapshots:</strong> ya funcionan, pero merecen contar con calma cómo se deshace un cambio.</li>
+        <li><strong>Modo online:</strong> diagnóstico y lectura directa sobre el hardware real.</li>
+    </ul>
+    <ul data-lang="en">
+        <li><strong>PacDrive3 Template at module level:</strong> plan and apply changes to complete machine modules and axes.</li>
+        <li><strong>History & snapshots:</strong> they already work, but how a change is undone deserves its own explanation.</li>
+        <li><strong>Online mode:</strong> diagnostics and direct reading on real hardware.</li>
+    </ul>
+
+    <div class="quote-box">
+        <strong data-lang="es">Reflexión</strong>
+        <strong data-lang="en">Reflection</strong>
+        <br><br>
+        <span data-lang="es">"Conseguir que una IA escriba un programa no es lo más difícil. Lo que de verdad da confianza es que pueda confirmar que lo que ha quedado en el proyecto es lo que se pidió."</span>
+        <span data-lang="en">"Getting an AI to write a program isn't the hardest part. What really builds trust is being able to confirm that what ended up in the project is what was asked for."</span>
+    </div>
+
+    <footer style="margin-top: 40px; padding: 20px 0; border-top: 1px solid #e0e0e0; text-align: center; font-family: sans-serif;">
+        <p style="font-size: 8.5pt; color: #666; margin: 0 0 6px 0;" data-lang="es"><strong>Informe Técnico (II):</strong> Lenguajes gráficos LD, FBD y SFC — MCP & EcoStruxure Machine Expert — PacDrive3</p>
+        <p style="font-size: 8.5pt; color: #666; margin: 0 0 6px 0;" data-lang="en"><strong>Technical Report (II):</strong> LD, FBD and SFC Graphical Languages — MCP & EcoStruxure Machine Expert — PacDrive3</p>
+        <p style="font-size: 8pt; color: #767676; margin: 0;" data-lang="es">Este sitio utiliza Google Analytics con fines exclusivamente estadísticos y de medición de tráfico de forma anónima.</p>
+        <p style="font-size: 8pt; color: #767676; margin: 0;" data-lang="en">This site uses Google Analytics exclusively for statistical and anonymous traffic measurement purposes.</p>
+    </footer>
+
+    <script>
+        const TITLES = {
+            es: "IA operando EcoStruxure Machine Expert (II): lenguajes gráficos LD, FBD y SFC",
+            en: "AI Operating EcoStruxure Machine Expert (II): LD, FBD and SFC Graphical Languages"
+        };
+        function setLanguage(lang, fromLoad) {
+            document.documentElement.lang = lang;
+            document.title = TITLES[lang];
+            ['es', 'en'].forEach(l => {
+                const b = document.getElementById('btn-' + l);
+                b.classList.toggle('active', l === lang);
+                b.setAttribute('aria-pressed', l === lang);
+            });
+            const img = document.getElementById('layout-img');
+            if (img) {
+                const f = lang === 'en' ? 'layout2_EN.png' : 'layout2_ES.png';
+                img.src = f;
+                img.alt = lang === 'en'
+                    ? 'Infographic: maintaining a graphical program network by network, and the three-layer safety net'
+                    : 'Infografía: mantener un programa gráfico red a red y red de seguridad en tres capas';
+                document.getElementById('layout-link').href = f;
+            }
+            const pimg = document.getElementById('proceso-img');
+            if (pimg) {
+                const pf = lang === 'en' ? 'proceso_EN.png' : 'proceso_ES.png';
+                pimg.src = pf;
+                pimg.alt = lang === 'en'
+                    ? 'Step-by-step process to modify a graphical network, with the safety net'
+                    : 'Proceso paso a paso para modificar una red gráfica con la red de seguridad';
+                document.getElementById('proceso-link').href = pf;
+            }
+            try { localStorage.setItem('preferred_lang', lang); } catch (e) {}
+            try { gtag('event', 'language_view', { language: lang, on_load: !!fromLoad }); } catch (e) {}
+        }
+        let saved = 'es';
+        try { saved = localStorage.getItem('preferred_lang') || 'es'; } catch (e) {}
+        setLanguage(saved, true);
+
+        // Seguimiento de vídeos (GA4) — funciona cuando se sustituyan los marcadores por <video>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('video').forEach(video => {
+                const src = video.querySelector('source');
+                const name = src ? src.getAttribute('src').replace('./', '').split('#')[0] : 'unknown';
+                const hit = { 25: false, 50: false, 75: false, 90: false };
+                let started = false;
+                video.addEventListener('play', () => {
+                    if (!started) { started = true; gtag('event', 'video_start', { video_title: name, video_provider: 'html5' }); }
+                });
+                video.addEventListener('timeupdate', () => {
+                    if (!video.duration) return;
+                    const p = video.currentTime / video.duration * 100;
+                    [25, 50, 75, 90].forEach(m => {
+                        if (p >= m && !hit[m]) { hit[m] = true; gtag('event', 'video_progress', { video_title: name, video_percent: m, video_provider: 'html5' }); }
+                    });
+                });
+                video.addEventListener('ended', () => gtag('event', 'video_complete', { video_title: name, video_provider: 'html5' }));
+            });
+        });
+    </script>
+</body>
+</html>
