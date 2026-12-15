@@ -15,12 +15,12 @@
     <title>IA operando EcoStruxure Machine Expert (II): lenguajes gráficos LD, FBD y SFC</title>
     <meta name="description" content="Segunda parte: cómo una IA que trabaja con texto lee, modifica y crea programas Ladder, FBD y SFC en EcoStruxure Machine Expert, red a red, mediante un servidor MCP propio.">
 
-    <!-- ETIQUETAS OPEN GRAPH — imagen provisional: sustituir por banner2.jpeg (1200x627) cuando exista -->
+    <!-- ETIQUETAS OPEN GRAPH -->
     <meta property="og:title" content="IA + EcoStruxure Machine Expert (II) | Lenguajes gráficos LD, FBD y SFC" />
     <meta property="og:description" content="Segunda parte del experimento: una IA que lee, modifica y crea programas Ladder, FBD y SFC en Machine Expert, red a red y comprobando cada cambio." />
-    <meta property="og:image" content="https://pacdrive.github.io/mcp-server-linkedin/parte2/layout2_ES.png" />
-    <meta property="og:image:width" content="1536" />
-    <meta property="og:image:height" content="1024" />
+    <meta property="og:image" content="https://pacdrive.github.io/mcp-server-linkedin/parte2/banner2.jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
     <meta property="og:url" content="https://pacdrive.github.io/mcp-server-linkedin/parte2/" />
     <meta property="og:type" content="article" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -373,14 +373,14 @@
     <h2 data-lang="es">01. Por qué los lenguajes gráficos</h2>
     <h2 data-lang="en">01. Why Graphical Languages</h2>
 
-    <p data-lang="es">La primera parte terminaba con una hoja de ruta. El primer punto era que la IA pudiera trabajar con algo más que Texto Estructurado (ST). El motivo principal era el <strong>Template de PacDrive3</strong>, que además de ST usa <strong>FBD</strong> y <strong>SFC</strong>. Sin esos dos lenguajes, el servidor MCP no podía trabajar con el Template completo.</p>
-    <p data-lang="en">Part one ended with a roadmap. The first item was letting the AI work with more than Structured Text (ST). The main reason was the <strong>PacDrive3 Template</strong>, which uses <strong>FBD</strong> and <strong>SFC</strong> as well as ST. Without those two languages, the MCP server couldn't work with the whole Template.</p>
+    <p data-lang="es">En la primera parte conté cómo, tras descubrir el mundo de los servidores MCP, me fijé como objetivo comprobar hasta qué punto uno de ellos podía convertirse en una herramienta realmente útil para trabajar con el Template de PacDrive3 en Machine Expert. Los resultados fueron prometedores, aunque con una limitación importante: la IA solo trabajaba en Texto Estructurado (ST), y el Template también usa FBD y SFC. Por eso el primer punto de la hoja de ruta era investigar cómo integrar los lenguajes gráficos en la herramienta.</p>
+    <p data-lang="en">In part one I explained how, after discovering the world of MCP servers, I set myself the goal of finding out how far one of them could become a genuinely useful tool for working with the PacDrive3 Template in Machine Expert. The results were promising, but with one important limitation: the AI only worked in Structured Text (ST), and the Template also uses FBD and SFC. That's why the first item on the roadmap was to investigate how to bring graphical languages into the tool.</p>
 
-    <p data-lang="es">El <strong>Ladder (LD)</strong> no hacía falta para el Template, pero lo incluí porque es el lenguaje más extendido en la industria y el que usan la mayoría de los clientes. Machine Expert ofrece dos editores Ladder: el <strong>LD clásico</strong>, que comparte motor con FBD, y el <strong>LD2</strong>, más reciente, con motor propio y un XML que describe las redes de forma más directa. Con LD2 la automatización habría sido más sencilla, pero pocos clientes lo usan. Si la herramienta trabajara en LD2, al modificar un programa de cliente lo convertiría: la lógica sería la misma, pero cambiarían su estructura y su diseño, y el proyecto quedaría con unas partes en LD y otras en LD2. Por eso elegí el LD clásico. Costó más, pero respeta el proyecto tal como lo diseñó el cliente.</p>
-    <p data-lang="en"><strong>Ladder (LD)</strong> wasn't needed for the Template, but I included it because it is the most widespread language in industry and the one most customers use. Machine Expert offers two Ladder editors: <strong>classic LD</strong>, which shares its engine with FBD, and the newer <strong>LD2</strong>, with its own engine and an XML that describes networks more directly. LD2 would have been easier to automate, but few customers use it. If the tool worked in LD2, modifying a customer program would convert it: the logic would stay the same, but its structure and design would change, and the project would end up partly in LD and partly in LD2. So I chose classic LD. It took more work, but it respects the project as the customer designed it.</p>
+    <p data-lang="es">Además, aunque el Template de PacDrive3 no lo necesita, aproveché para incluir también el Ladder (LD), porque sigue siendo uno de los lenguajes más extendidos en la industria y el que usan la mayoría de los clientes. Si quería que este desarrollo fuera realmente útil, tenía que integrarlo. En este punto me encontré con que Machine Expert no tiene uno, sino dos editores Ladder: el LD clásico, que comparte motor con FBD, y el LD2, más reciente, con motor propio y un XML que describe las redes de forma más directa. La disyuntiva era clara: implementar el LD2, mucho más fácil de automatizar pero que pocos clientes usan, y que obligaría a convertir sus programas al modificarlos, o adaptarme a lo que más usan los clientes y dedicarme al LD clásico. Al final opté por lo segundo, porque otra de las premisas principales era desarrollar una herramienta que se adapte al cliente, y no al revés.</p>
+    <p data-lang="en">Even though the PacDrive3 Template doesn't need it, I also took the chance to include Ladder (LD), because it is still one of the most widespread languages in industry and the one most customers use. If I wanted this work to be genuinely useful, it had to be there. At that point I found that Machine Expert doesn't have one Ladder editor but two: classic LD, which shares its engine with FBD, and the newer LD2, with its own engine and an XML that describes networks more directly. The choice was clear: implement LD2, much easier to automate but used by few customers, and which would mean converting their programs whenever they were modified, or adapt to what customers use most and work on classic LD. In the end I went for the second option, because another of my main premises was to build a tool that adapts to the customer, not the other way round.</p>
 
-    <p data-lang="es">En esta segunda parte cuento cómo lo planteé, qué aprendí por el camino y algunas ideas por si le sirven a alguien para su propio proyecto.</p>
-    <p data-lang="en">In this second part I explain how I approached it, what I learned along the way, and a few ideas in case they help someone with their own project.</p>
+    <p data-lang="es">En esta segunda parte cuento cómo conseguí que una IA que trabaja con texto pueda leer y modificar programas gráficos, por qué cada cambio necesita una red de seguridad y qué aprendí por el camino, por si le sirve a alguien para su propio proyecto.</p>
+    <p data-lang="en">In this second part I explain how I got an AI that works with text to read and modify graphical programs, why every change needs a safety net, and what I learned along the way, in case it helps someone with their own project.</p>
 
     <!-- SECCIÓN 02 -->
     <h2 data-lang="es">02. Un programa gráfico es un dibujo</h2>
@@ -601,6 +601,8 @@ set_block_type  TON → TOF</pre>
 
     <p data-lang="es">Otra cosa que aprendí a no dar por supuesta: que un cambio esté escrito y comprobado no quiere decir que compile. Las herramientas informan de las dos cosas por separado y, cuando no saben si compila, lo dicen.</p>
     <p data-lang="en">Another thing I learned not to take for granted: a change being written and checked doesn't mean it compiles. The tools report the two separately and, when they don't know whether it compiles, they say so.</p>
+    <p data-lang="es">Y una última cosa: las comprobaciones verifican la lógica de lo escrito, no cómo se comporta en el tiempo. Un programa comprobado hay que probarlo en la máquina igual que uno escrito a mano.</p>
+    <p data-lang="en">And one last thing: the checks verify the logic of what is written, not how it behaves over time. A checked program still has to be tested on the machine just like a hand-written one.</p>
 
     <!-- SECCIÓN 06 -->
     <h2 data-lang="es">06. Lo que aprendí construyéndolo</h2>
@@ -678,30 +680,31 @@ set_block_type  TON → TOF</pre>
         <li><strong>Write the rules into the tool.</strong> If the AI can look up what can and can't be done in each language, it doesn't have to guess.</li>
     </ol>
 
+    <!-- SECCIÓN 09 -->
+    <h2 data-lang="es">09. Próximos pasos</h2>
+    <h2 data-lang="en">09. Next Steps</h2>
+
+    <ul data-lang="es">
+        <li><strong>Template de PacDrive3 a nivel de módulo y de eje.</strong> Ya está implementado y será el tema de la próxima entrega.</li>
+        <li><strong>Integración con Git.</strong> Cada vez más clientes trabajan con control de versiones y lo piden también para sus proyectos de Machine Expert. Encaja bien con la idea de este trabajo: saber qué ha cambiado, cuándo y poder volver atrás.</li>
+        <li><strong>CFC.</strong> Confieso que no es un lenguaje que me guste especialmente, pero no descarto darle soporte parcial si veo que hace falta.</li>
+        <li><strong>Visualizaciones.</strong> Tienen algo de artístico: no basta con que funcionen, tienen que verse bien y ser cómodas para quien las usa. Por eso todavía no sé si las abordaré ni hasta qué punto.</li>
+        <li><strong>Modo online.</strong> Diagnóstico y lectura directa sobre el controlador. De momento lo dejo aparcado por seguridad: no es lo mismo cambiar un proyecto en la oficina que actuar sobre una máquina en marcha, y antes de dar ese paso quiero tener muy claro cómo hacerlo con garantías.</li>
+    </ul>
+    <ul data-lang="en">
+        <li><strong>PacDrive3 Template at module and axis level.</strong> Already implemented, and the subject of the next installment.</li>
+        <li><strong>Git integration.</strong> More and more customers work with version control and are asking for it in their Machine Expert projects too. It fits well with the idea behind this work: knowing what changed, when, and being able to roll back.</li>
+        <li><strong>CFC.</strong> I'll admit it isn't a language I particularly like, but I don't rule out partial support if I see it's needed.</li>
+        <li><strong>Visualizations.</strong> There's something artistic about them: it isn't enough for them to work, they have to look good and be comfortable for whoever uses them. That's why I'm not yet sure whether I'll tackle them, or how far.</li>
+        <li><strong>Online mode.</strong> Diagnostics and direct reading on the controller. I'm leaving it aside for now for safety reasons: changing a project in the office is not the same as acting on a running machine, and before taking that step I want to be very clear about how to do it safely.</li>
+    </ul>
+
     <div class="callout principle">
         <div class="callout-title" data-lang="es">¿HABLAMOS?</div>
         <div class="callout-title" data-lang="en">LET'S TALK</div>
         <span data-lang="es">Si trabajas con PacDrive3 o Machine Expert y te apetece verlo funcionar, probarlo con un caso tuyo o comentar ideas, escríbeme. También me interesa saber cómo lo vives tú: ¿qué lenguaje os da más trabajo en mantenimiento? ¿Qué tarea te gustaría delegar primero?</span>
         <span data-lang="en">If you work with PacDrive3 or Machine Expert and would like to see it working, try it on one of your own cases or exchange ideas, get in touch. I'd also like to hear about your experience: which language gives your maintenance team the most work? Which task would you delegate first?</span>
     </div>
-
-    <!-- SECCIÓN 09 -->
-    <h2 data-lang="es">09. Límites actuales y próximos pasos</h2>
-    <h2 data-lang="en">09. Current Limits and Next Steps</h2>
-
-    <p data-lang="es">Las comprobaciones verifican la <strong>lógica</strong> de lo escrito, no cómo se comporta en el tiempo. Un programa comprobado hay que compilarlo y probarlo igual que uno escrito a mano. En SFC, de momento, no se tratan las macros ni los tiempos mínimo y máximo de paso. El servidor sigue trabajando offline, en local y con un catálogo cerrado de herramientas.</p>
-    <p data-lang="en">The checks verify the <strong>logic</strong> of what is written, not how it behaves over time. A checked program still has to be compiled and tested like a hand-written one. In SFC, macros and minimum and maximum step times aren't handled yet. The server still works offline, locally, with a closed tool catalog.</p>
-
-    <ul data-lang="es">
-        <li><strong>Template PacDrive3 a nivel de módulo:</strong> planificar y aplicar cambios sobre módulos y ejes completos de máquina.</li>
-        <li><strong>Historial y snapshots:</strong> ya funcionan, pero merecen contar con calma cómo se deshace un cambio.</li>
-        <li><strong>Modo online:</strong> diagnóstico y lectura directa sobre el hardware real.</li>
-    </ul>
-    <ul data-lang="en">
-        <li><strong>PacDrive3 Template at module level:</strong> plan and apply changes to complete machine modules and axes.</li>
-        <li><strong>History & snapshots:</strong> they already work, but how a change is undone deserves its own explanation.</li>
-        <li><strong>Online mode:</strong> diagnostics and direct reading on real hardware.</li>
-    </ul>
 
     <div class="quote-box">
         <strong data-lang="es">Reflexión</strong>
