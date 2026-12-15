@@ -328,12 +328,12 @@
         <div class="callout-title" data-lang="en">IN 30 SECONDS</div>
         <ul data-lang="es" style="margin: 4px 0 0 0;">
             <li>La IA ya puede trabajar con programas <strong>Ladder, FBD y SFC</strong> en Machine Expert. Lo hace red a red y solo cambia lo que se le pide.</li>
-            <li>Cuando una IA modifica un proyecto real, no basta con que lo haga bien; tiene que poder confirmarlo. Por eso cada cambio pasa por una <strong>red de seguridad</strong> que lo comprueba y, si encuentra algo raro, devuelve el proyecto a como estaba. Es lo mismo que hacemos antes de cualquier descarga a máquina.</li>
+            <li>Cuando una IA modifica un proyecto real, no basta con que lo haga bien; tiene que poder confirmarlo. Por eso cada cambio pasa por una <strong>red de seguridad</strong> que lo comprueba y, si encuentra cualquier diferencia, devuelve el proyecto a como estaba.</li>
             <li>Al final cuento cinco cosas que haría desde el primer día si tuviera que conectar una IA a otro software de ingeniería.</li>
         </ul>
         <ul data-lang="en" style="margin: 4px 0 0 0;">
             <li>The AI can now work with <strong>Ladder, FBD and SFC</strong> programs in Machine Expert. It works network by network and only changes what it is asked to.</li>
-            <li>When an AI modifies a real project, doing it right isn't enough; it has to be able to confirm it. So every change goes through a <strong>safety net</strong> that checks it and, if anything looks wrong, puts the project back the way it was. It's what we already do before any download to a machine.</li>
+            <li>When an AI modifies a real project, doing it right isn't enough; it has to be able to confirm it. So every change goes through a <strong>safety net</strong> that checks it and, if it finds any difference, puts the project back the way it was.</li>
             <li>At the end I list five things I would do from day one if I had to connect an AI to other engineering software.</li>
         </ul>
     </div>
@@ -582,17 +582,20 @@ set_block_type  TON → TOF</pre>
     </div>
 
     <!-- SECCIÓN 05 -->
-    <h2 data-lang="es">05. Confiar, pero verificar</h2>
-    <h2 data-lang="en">05. Trust, but Verify</h2>
+    <h2 data-lang="es">05. Por qué cada cambio necesita una red de seguridad</h2>
+    <h2 data-lang="en">05. Why Every Change Needs a Safety Net</h2>
 
-    <p data-lang="es">Nunca descargamos un programa a una máquina sin una copia de seguridad. No es porque esperemos que algo salga mal, sino porque es lo que hay que hacer. Con una IA que modifica un proyecto real pasa lo mismo: cualquier cambio automático tiene que poder comprobarse y, si hace falta, deshacerse.</p>
-    <p data-lang="en">We never download a program to a machine without a backup. Not because we expect something to go wrong, but because it's the right way to work. The same applies to an AI that modifies a real project: any automatic change has to be checkable and, if needed, reversible.</p>
+    <p data-lang="es">Las escrituras en lenguajes gráficos tienen una particularidad: aunque el cambio afecte a una sola red, lo que se importa en Machine Expert es el POU completo. Cada modificación pasa, por tanto, por reescribir también todo lo que no se ha tocado.</p>
+    <p data-lang="en">Writes in graphical languages have one particularity: even if the change affects a single network, what gets imported into Machine Expert is the whole POU. So every modification also means rewriting everything that wasn't touched.</p>
 
-    <p data-lang="es">Por eso buena parte del trabajo no fue añadir funciones, sino construir una <strong>red de seguridad</strong> alrededor de cada cambio. La herramienta no da nada por bueno hasta confirmar lo que ha quedado guardado en el proyecto. Si encuentra cualquier diferencia, devuelve el proyecto a como estaba.</p>
-    <p data-lang="en">That's why much of the work wasn't adding features but building a <strong>safety net</strong> around every change. The tool doesn't accept anything until it has confirmed what was actually stored in the project. If it finds any difference, it puts the project back the way it was.</p>
+    <p data-lang="es">A eso se suma que la traducción entre el XML y su equivalente lógico la hacen motores desarrollados a medida. Funcionan con las reglas que conozco, pero siempre puede aparecer un caso que no había previsto, y entonces lo que queda guardado podría no ser exactamente lo que se pidió sin que nada lo indicara. Y quien pide el cambio no va a revisar el XML ni, probablemente, todas las redes del programa: si algo se alterara en la red 27 mientras se modificaba la 12, nadie lo vería hasta la puesta en marcha.</p>
+    <p data-lang="en">On top of that, the translation between the XML and its logical equivalent is done by custom-built engines. They work with the rules I know, but a case I hadn't foreseen can always turn up, and then what ends up stored might not be exactly what was asked for, with nothing to show it. And whoever asks for the change isn't going to review the XML, or probably every network in the program: if something changed in network 27 while network 12 was being modified, nobody would see it until commissioning.</p>
 
-    <p data-lang="es">Los tests automatizados han pasado de 662 a <strong>7.854</strong>, y la batería completa tarda unos tres minutos y medio sin abrir Machine Expert. Los tests comprueban el código del servidor; la red de seguridad protege cada operación real. Este es el recorrido de un cambio, igual en los tres lenguajes:</p>
-    <p data-lang="en">The automated tests have grown from 662 to <strong>7,854</strong>, and the full suite runs in about three and a half minutes without opening Machine Expert. The tests check the server's code; the safety net protects every real operation. This is the path a change follows, the same in all three languages:</p>
+    <p data-lang="es">Por eso la herramienta no da nada por bueno hasta comprobar lo que ha quedado realmente guardado. Antes de escribir guarda el estado del POU; después lo vuelve a leer y lo compara con lo que se pidió. Si encuentra cualquier diferencia, lo devuelve a como estaba y explica qué ha pasado.</p>
+    <p data-lang="en">That's why the tool doesn't accept anything until it has checked what was actually stored. Before writing, it saves the state of the POU; afterwards it reads it back and compares it with what was asked for. If it finds any difference, it puts it back the way it was and explains what happened.</p>
+
+    <p data-lang="es">Los tests automatizados, que han pasado de 662 a <strong>7.854</strong> y tardan unos tres minutos y medio sin abrir Machine Expert, comprueban que el código del servidor hace lo que debe. La red de seguridad cubre otra cosa: cada operación real sobre un proyecto real. Este es el recorrido de un cambio, igual en los tres lenguajes:</p>
+    <p data-lang="en">The automated tests, which have grown from 662 to <strong>7,854</strong> and run in about three and a half minutes without opening Machine Expert, check that the server's code does what it should. The safety net covers something else: every real operation on a real project. This is the path a change follows, the same in all three languages:</p>
 
     <a href="proceso_ES.png" id="proceso-link" target="_blank" rel="noopener">
         <img src="proceso_ES.png" id="proceso-img" alt="Proceso paso a paso para modificar una red gráfica con la red de seguridad" class="layout-image">
@@ -600,10 +603,8 @@ set_block_type  TON → TOF</pre>
     <p class="diagram-note" data-lang="es">Pulsa la imagen para verla a tamaño completo.</p>
     <p class="diagram-note" data-lang="en">Click the image to view it full size.</p>
 
-    <p data-lang="es">Otra cosa que aprendí a no dar por supuesta: que un cambio esté escrito y comprobado no quiere decir que compile. Las herramientas informan de las dos cosas por separado y, cuando no saben si compila, lo dicen.</p>
-    <p data-lang="en">Another thing I learned not to take for granted: a change being written and checked doesn't mean it compiles. The tools report the two separately and, when they don't know whether it compiles, they say so.</p>
-    <p data-lang="es">Y una última cosa: las comprobaciones verifican la lógica de lo escrito, no cómo se comporta en el tiempo. Un programa comprobado hay que probarlo en la máquina igual que uno escrito a mano.</p>
-    <p data-lang="en">And one last thing: the checks verify the logic of what is written, not how it behaves over time. A checked program still has to be tested on the machine just like a hand-written one.</p>
+    <p data-lang="es">Hay dos cosas que esta comprobación no cubre. La primera es la compilación: que un cambio esté guardado tal como se pidió no garantiza que compile, así que las herramientas lo indican por separado y, cuando no lo saben, lo dicen. La segunda es el comportamiento en el tiempo: se verifica la lógica, no cómo actúa la máquina, de modo que un programa modificado hay que probarlo igual que uno escrito a mano.</p>
+    <p data-lang="en">There are two things this check doesn't cover. The first is compilation: a change being stored exactly as requested doesn't guarantee that it compiles, so the tools report that separately and, when they don't know, they say so. The second is behavior over time: the logic is verified, not how the machine acts, so a modified program has to be tested just like a hand-written one.</p>
 
     <!-- SECCIÓN 06 -->
     <h2 data-lang="es">06. Lo que aprendí construyéndolo</h2>
@@ -615,19 +616,19 @@ set_block_type  TON → TOF</pre>
     <div class="case-box">
         <div class="case-title" data-lang="es">Caso 3: Varias sentencias en una misma red Ladder</div>
         <div class="case-title" data-lang="en">Case 3: Several Statements in One Ladder Network</div>
-        <p style="margin: 4px 0;" data-lang="es">Una red Ladder con varias sentencias independientes no siempre se puede representar como una sola red, sobre todo si alguna lleva un OR o un bloque con varias entradas desde la barra (un CTU, un SR…). Si no se tiene en cuenta, la red guardada puede no corresponder con la pedida.</p>
-        <p style="margin: 4px 0;" data-lang="en">A Ladder network with several independent statements can't always be represented as a single network, especially if one of them has an OR or a block with several inputs from the rail (a CTU, an SR…). If this isn't taken into account, the stored network may not match the requested one.</p>
+        <p style="margin: 4px 0;" data-lang="es">Una red Ladder con varias sentencias independientes no siempre se puede representar como una sola red, sobre todo si alguna lleva un OR o un bloque con varias entradas desde la barra (un CTU, un SR…). Si no se tiene en cuenta, la red que se crea en el proyecto puede no corresponder con la pedida.</p>
+        <p style="margin: 4px 0;" data-lang="en">A Ladder network with several independent statements can't always be represented as a single network, especially if one of them has an OR or a block with several inputs from the rail (a CTU, an SR…). If this isn't taken into account, the network created in the project may not match the requested one.</p>
         <p style="margin: 4px 0;" class="solution-text" data-lang="es">✓ La herramienta lo detecta antes de escribir y propone poner cada función en su propia red. Después relee lo guardado y lo compara con lo pedido.</p>
         <p style="margin: 4px 0;" class="solution-text" data-lang="en">✓ The tool detects it before writing and suggests putting each function in its own network. Then it reads back what was stored and compares it with the request.</p>
     </div>
 
     <div class="case-box">
-        <div class="case-title" data-lang="es">Caso 4: Las redes comentadas</div>
-        <div class="case-title" data-lang="en">Case 4: Commented-Out Networks</div>
-        <p style="margin: 4px 0;" data-lang="es">Las redes comentadas no forman parte del código activo que se exporta. Como cada escritura gráfica sustituye el POU completo, si no se tienen en cuenta se perderían sin que nadie lo notara. Y suelen ser justo las que el programador guarda "por si acaso".</p>
-        <p style="margin: 4px 0;" data-lang="en">Commented-out networks aren't part of the active code that gets exported. Since every graphical write replaces the whole POU, they would be lost without anyone noticing unless they are handled. And they are usually the ones the programmer keeps "just in case".</p>
-        <p style="margin: 4px 0;" class="solution-text" data-lang="es">✓ Justo antes de exportar, la herramienta las marca y las activa. Al terminar las vuelve a comentar, también si la operación falla.</p>
-        <p style="margin: 4px 0;" class="solution-text" data-lang="en">✓ Just before exporting, the tool tags and enables them. When it finishes it comments them out again, even if the operation fails.</p>
+        <div class="case-title" data-lang="es">Caso 4: Las redes desactivadas</div>
+        <div class="case-title" data-lang="en">Case 4: Disabled Networks</div>
+        <p style="margin: 4px 0;" data-lang="es">En el editor se puede desactivar una red sin borrarla; es lo que se suele llamar "comentar la red". Esas redes son justo las que el programador guarda "por si acaso". El problema es que la función de exportación a PLCopenXML, que Machine Expert hereda de CODESYS, no incluye su contenido. Como cada escritura gráfica sustituye el POU completo, si no se tuvieran en cuenta desaparecerían sin que nadie lo notara.</p>
+        <p style="margin: 4px 0;" data-lang="en">In the editor a network can be disabled without deleting it; this is usually called "commenting out" the network. Those are exactly the networks a programmer keeps "just in case". The problem is that the PLCopenXML export function, which Machine Expert inherits from CODESYS, doesn't include their content. Since every graphical write replaces the whole POU, if they weren't handled they would disappear without anyone noticing.</p>
+        <p style="margin: 4px 0;" class="solution-text" data-lang="es">✓ Justo antes de exportar, la herramienta añade a cada una de esas redes un comentario de red con una marca propia, para poder reconocerlas, y las vuelve a activar para que se exporten. Al terminar las desactiva otra vez y quita la marca, también si la operación falla.</p>
+        <p style="margin: 4px 0;" class="solution-text" data-lang="en">✓ Just before exporting, the tool adds a network comment with its own tag to each of those networks, so it can recognize them, and re-enables them so they get exported. When it finishes it disables them again and removes the tag, even if the operation fails.</p>
     </div>
 
     <div class="case-box">
