@@ -12,14 +12,19 @@
     </script>
 
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Cómo conecté Claude con EcoStruxure Machine Expert mediante un servidor MCP propio para trabajar con el Template de PacDrive3: arquitectura, catálogo de herramientas y vídeos.">
     <title data-i18n="doc_title">IA operando EcoStruxure Machine Expert - Informe Técnico V2.3.2</title>
 
     <!-- ETIQUETAS OPEN GRAPH -->
     <meta property="og:title" content="IA + EcoStruxure Machine Expert | Informe Técnico" />
     <meta property="og:description" content="Integración directa de IA con EcoStruxure Machine Expert de Schneider Electric para la automatización de proyectos en el framework PacDrive3 Template Full." />
     <meta property="og:image" content="https://pacdrive.github.io/mcp-server-linkedin/banner.jpeg" />
+    <meta property="og:image:width" content="1424" />
+    <meta property="og:image:height" content="752" />
     <meta property="og:url" content="https://pacdrive.github.io/mcp-server-linkedin/" />
     <meta property="og:type" content="article" />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <style>
         body {
@@ -263,6 +268,13 @@
             .video-grid-single .video-card {
                 max-width: 100%;
             }
+            body { margin: 10px auto; padding: 14px; }
+            h1 { font-size: 17pt; }
+            .lang-selector { position: static; display: inline-flex; margin-bottom: 8px; }
+            .subtitle-top { padding-right: 0; }
+            .kpi-container { flex-wrap: wrap; }
+            .kpi-card { flex: 1 1 40%; }
+            .meta-info { flex-direction: column; gap: 4px; }
         }
 
         /* Control multilenguaje CSS oculto por defecto para evitar parpadeos */
@@ -285,8 +297,8 @@
     <div class="header">
         <!-- Selector de Idioma -->
         <div class="lang-selector">
-            <button class="lang-btn active" id="btn-es" onclick="setLanguage('es')">ES</button>
-            <button class="lang-btn" id="btn-en" onclick="setLanguage('en')">EN</button>
+            <button class="lang-btn active" id="btn-es" aria-pressed="true" onclick="setLanguage('es'); saveChoice('es')">ES</button>
+            <button class="lang-btn" id="btn-en" aria-pressed="false" onclick="setLanguage('en'); saveChoice('en')">EN</button>
         </div>
 
         <p class="subtitle-top" data-lang="es" data-key="sub_top">PROYECTO DE EXPERIMENTACIÓN & APLICACIÓN TÉCNICA</p>
@@ -301,7 +313,7 @@
 
     <div class="meta-info">
         <span><strong data-lang="es" class="active-lang">Autor:</strong><strong data-lang="en">Author:</strong> Santiago Pavía</span>
-        <span><strong data-lang="es" class="active-lang">Fecha:</strong><strong data-lang="en">Date:</strong> Agosto 2026 / August 2026</span>
+        <span><strong data-lang="es" class="active-lang">Fecha:</strong><strong data-lang="en">Date:</strong> <span data-lang="es" class="active-lang">Agosto 2026</span><span data-lang="en">August 2026</span></span>
         <span><strong data-lang="es" class="active-lang">Entorno:</strong><strong data-lang="en">Environment:</strong> PacDrive3 / Machine Expert V2.6</span>
     </div>
 
@@ -382,7 +394,7 @@
     <p data-lang="es">MCP conecta a Claude únicamente con el servidor MCP. El tramo entre el servidor y Machine Expert es un canal aparte, construido específicamente para este proyecto — no forma parte del protocolo estándar MCP. La arquitectura completa de comunicación queda resumida en el siguiente esquema:</p>
     <p data-lang="en">MCP connects Claude exclusively to the MCP server. The leg between the server and Machine Expert is a separate channel, built specifically for this project — it is not part of the standard MCP protocol. The complete communication architecture is summarized in the following diagram:</p>
 
-    <img src="layout_ES.png" id="layout-img" alt="Arquitectura del sistema" class="layout-image">
+    <a href="layout_ES.png" id="layout-link" target="_blank" rel="noopener"><img src="layout_ES.png" id="layout-img" alt="Arquitectura del proyecto: cómo funciona de un vistazo" class="layout-image"></a>
 
     <!-- SECCIÓN 04 -->
     <h2 data-lang="es">04. De una idea a una caja de herramientas</h2>
@@ -566,7 +578,7 @@
     <div class="video-grid">
         <div class="video-card">
             <video controls preload="metadata">
-                <source src="./Video1.mp4" type="video/mp4">
+                <source src="./Video1.mp4#t=0.1" type="video/mp4">
                 Tu navegador no soporta la reproducción de vídeo HTML5.
             </video>
             <div class="video-caption" data-lang="es">
@@ -579,7 +591,7 @@
 
         <div class="video-card">
             <video controls preload="metadata">
-                <source src="./Video2.mp4" type="video/mp4">
+                <source src="./Video2.mp4#t=0.1" type="video/mp4">
                 Tu navegador no soporta la reproducción de vídeo HTML5.
             </video>
             <div class="video-caption" data-lang="es">
@@ -595,7 +607,7 @@
     <div class="video-grid-single">
         <div class="video-card">
             <video controls preload="metadata">
-                <source src="./Video3.mp4" type="video/mp4">
+                <source src="./Video3.mp4#t=0.1" type="video/mp4">
                 Tu navegador no soporta la reproducción de vídeo HTML5.
             </video>
             <div class="video-caption" data-lang="es">
@@ -614,14 +626,11 @@
         videos.forEach(video => {
             // Identificador del vídeo: nombre de archivo (Video1.mp4, Video2.mp4, ...)
             const sourceEl = video.querySelector('source');
-            const videoName = sourceEl ? sourceEl.getAttribute('src').replace('./', '') : 'unknown';
+            const videoName = sourceEl ? sourceEl.getAttribute('src').replace('./', '').split('#')[0] : 'unknown';
 
             const milestonesReached = { 25: false, 50: false, 75: false, 90: false };
             let hasStarted = false;
 
-            video.addEventListener('loadedmetadata', () => {
-                video.currentTime = 0.1;
-            });
 
             // Inicio de reproducción (una vez por vídeo, aunque se pause/reanude varias veces)
             video.addEventListener('play', () => {
@@ -692,7 +701,7 @@
     
     <ul data-lang="es">
         <li><strong>662 tests automatizados:</strong> Comprueban la coherencia interna del código, garantizando la estabilidad del servidor MCP y permitiendo iterar rápidamente ante cualquier modificación. Estos tests se ejecutan de forma independiente de EcoStruxure Machine Expert, sin necesidad de abrir ni ejecutar el entorno de ingeniería.</li>
-        <li><strong>Validación en vivo contra instalación real:</strong> Verifica los comportamientos dinámicos del API de Scripting que las simulaciones offline no pueden detectar.</li>
+        <li><strong>Validación en vivo contra instalación real:</strong> Verifica los comportamientos dinámicos de la API de Scripting que las simulaciones offline no pueden detectar.</li>
     </ul>
     <ul data-lang="en">
         <li><strong>662 Automated Tests:</strong> Check internal code consistency, ensuring MCP server stability and allowing rapid iteration upon any modification. These tests run independently of EcoStruxure Machine Expert, without requiring the engineering environment to be open or running.</li>
@@ -725,7 +734,7 @@
     </div>
 
     <!-- SECCIÓN 08 & 09 -->
-    <h2 data-lang="es">08. Dónde está hoy y El experimento continúa</h2>
+    <h2 data-lang="es">08. Dónde está hoy y el experimento continúa</h2>
     <h2 data-lang="en">08. Where It Stands Today & The Experiment Continues</h2>
     
     <p data-lang="es">La primera versión del servidor tiene un alcance deliberadamente acotado y seguro: opera en modo offline sobre el proyecto abierto, con comunicación 100% local y con un catálogo de herramientas cerrado sin capacidad de ejecutar código arbitrario.</p>
@@ -755,16 +764,16 @@
     </div>
 
     <footer style="margin-top: 40px; padding: 20px 0; border-top: 1px solid #e0e0e0; text-align: center; font-family: sans-serif;">
-        <p style="font-size: 8.5pt; color: #777; margin: 0 0 6px 0;" data-lang="es">
+        <p style="font-size: 8.5pt; color: #666; margin: 0 0 6px 0;" data-lang="es">
             <strong>Informe Técnico:</strong> Integración MCP & EcoStruxure Machine Expert — PacDrive3 Template Full
         </p>
-        <p style="font-size: 8.5pt; color: #777; margin: 0 0 6px 0;" data-lang="en">
+        <p style="font-size: 8.5pt; color: #666; margin: 0 0 6px 0;" data-lang="en">
             <strong>Technical Report:</strong> MCP Integration & EcoStruxure Machine Expert — PacDrive3 Template Full
         </p>
-        <p style="font-size: 7.5pt; color: #999; margin: 0;" data-lang="es">
+        <p style="font-size: 8pt; color: #767676; margin: 0;" data-lang="es">
             Este sitio utiliza Google Analytics con fines exclusivamente estadísticos y de medición de tráfico de forma anónima.
         </p>
-        <p style="font-size: 7.5pt; color: #999; margin: 0;" data-lang="en">
+        <p style="font-size: 8pt; color: #767676; margin: 0;" data-lang="en">
             This site uses Google Analytics exclusively for statistical and anonymous traffic measurement purposes.
         </p>
     </footer>
@@ -772,7 +781,7 @@
     <script>
         function setLanguage(lang) {
             // Guardar preferencia
-            localStorage.setItem('preferred_lang', lang);
+            try { localStorage.setItem('preferred_lang', lang); } catch (e) {}
 
             // Registrar en GA4 en qué idioma se está viendo la página
             // (se dispara tanto al cargar la página como al pulsar ES/EN)
@@ -792,11 +801,13 @@
             // === CAMBIO DINÁMICO DE LA IMAGEN LAYOUT ===
             const layoutImg = document.getElementById('layout-img');
             if (layoutImg) {
-                if (lang === 'en') {
-                    layoutImg.src = 'layout_EN.png';
-                } else {
-                    layoutImg.src = 'layout_ES.png';
-                }
+                const layoutFile = lang === 'en' ? 'layout_EN.png' : 'layout_ES.png';
+                layoutImg.src = layoutFile;
+                layoutImg.alt = lang === 'en'
+                    ? 'Project architecture: how it works at a glance'
+                    : 'Arquitectura del proyecto: cómo funciona de un vistazo';
+                const layoutLink = document.getElementById('layout-link');
+                if (layoutLink) layoutLink.href = layoutFile;
             }
 
             // Actualizar títulos de metadatos o tags si fuera necesario
@@ -811,12 +822,28 @@
             // Cambiar botones activos
             document.getElementById('btn-es').classList.toggle('active', lang === 'es');
             document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+            document.getElementById('btn-es').setAttribute('aria-pressed', lang === 'es');
+            document.getElementById('btn-en').setAttribute('aria-pressed', lang === 'en');
         }
 
-        // Inicializar al cargar la página (por defecto español o idioma guardado)
+        // Guardar el idioma solo cuando el visitante lo elige con los botones
+        function saveChoice(lang) {
+            try { localStorage.setItem('lang_choice', lang); } catch (e) {}
+        }
+
+        // Idioma inicial: el que eligió el visitante; si no eligió,
+        // español si su navegador está en español y, si no, inglés.
+        function detectLanguage() {
+            try {
+                const choice = localStorage.getItem('lang_choice');
+                if (choice === 'es' || choice === 'en') return choice;
+            } catch (e) {}
+            const langs = navigator.languages || [navigator.language || ''];
+            return langs.some(l => (l || '').toLowerCase().startsWith('es')) ? 'es' : 'en';
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
-            const savedLang = localStorage.getItem('preferred_lang') || 'es';
-            setLanguage(savedLang);
+            setLanguage(detectLanguage());
         });
     </script>
 </body>
