@@ -754,12 +754,20 @@ set_block_type  TON → TOF</pre>
                     : 'Proceso paso a paso para modificar una red gráfica con la red de seguridad';
                 document.getElementById('proceso-link').href = pf;
             }
-            try { localStorage.setItem('preferred_lang', lang); } catch (e) {}
+            if (!fromLoad) { try { localStorage.setItem('lang_choice', lang); } catch (e) {} }
             try { gtag('event', 'language_view', { language: lang, on_load: !!fromLoad }); } catch (e) {}
         }
-        let saved = 'es';
-        try { saved = localStorage.getItem('preferred_lang') || 'es'; } catch (e) {}
-        setLanguage(saved, true);
+        // Idioma inicial: el que eligió el visitante con los botones; si no eligió,
+        // español si su navegador está en español y, si no, inglés.
+        function detectLanguage() {
+            try {
+                const choice = localStorage.getItem('lang_choice');
+                if (choice === 'es' || choice === 'en') return choice;
+            } catch (e) {}
+            const langs = navigator.languages || [navigator.language || ''];
+            return langs.some(l => (l || '').toLowerCase().startsWith('es')) ? 'es' : 'en';
+        }
+        setLanguage(detectLanguage(), true);
 
         // Seguimiento de vídeos (GA4) — funciona cuando se sustituyan los marcadores por <video>
         document.addEventListener('DOMContentLoaded', () => {
